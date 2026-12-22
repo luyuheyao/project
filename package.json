@@ -1,0 +1,31 @@
+{
+  "name": "bike-sharing-system",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "free-ports": "node scripts/free-ports.cjs",
+    "dev": "npm run free-ports && concurrently -n API,WEB -c blue,green \"npm run dev:api\" \"npm run dev:web\"",
+    "dev:api": "node --watch server/src/index.js",
+    "dev:web": "vite --host 127.0.0.1 --port 5173",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "start:api": "node server/src/index.js"
+  },
+  "dependencies": {
+    "axios": "^1.7.9",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "element-plus": "^2.9.3",
+    "express": "^4.21.2",
+    "lucide-vue-next": "^0.468.0",
+    "msnodesqlv8": "^5.2.0",
+    "mssql": "^11.0.1",
+    "vue": "^3.5.13"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.1",
+    "concurrently": "^9.1.2",
+    "vite": "^6.0.7"
+  }
+}
