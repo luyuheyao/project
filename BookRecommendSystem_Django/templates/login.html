@@ -1,0 +1,42 @@
+{% include "partials/header.html" %}
+
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-title">欢迎回来</div>
+    <div class="auth-sub">登录后即可获得你的个性化书单</div>
+
+    <form method="post" action="/login" id="loginForm">
+      {{ csrf_input }}
+      <input type="hidden" name="next" value="{{ next_url }}">
+      <div class="alert error{% if errors %} show{% endif %}" id="alert">
+        {% for e in errors %}<div>{{ e }}</div>{% endfor %}
+      </div>
+
+      <div class="field">
+        <label class="label" for="id_username">用户名</label>
+        {{ form.username }}
+      </div>
+      <div class="field">
+        <label class="label" for="id_password">密码</label>
+        {{ form.password }}
+      </div>
+      <button type="submit" class="btn btn-primary btn-block btn-lg" id="loginBtn">登 录</button>
+    </form>
+
+    <div class="center mt" style="font-size:13px">
+      还没有账号？<a href="/register" style="color:var(--primary)">免费注册</a>
+    </div>
+
+    <div class="mt" style="border-top:1px dashed var(--line);padding-top:16px">
+      <div class="small muted center" style="margin-bottom:10px">演示账号（点击直接填入）</div>
+      <div class="chips" style="justify-content:center">
+        <span class="chip js-demo" data-u="{{ demo.username }}" data-p="{{ demo.password }}">demo / 123456（个性化推荐）</span>
+        <span class="chip js-demo" data-u="admin" data-p="admin123">admin / admin123（含后台）</span>
+        <span class="chip js-demo" data-u="scifi_fan" data-p="123456">scifi_fan（科幻迷）</span>
+        <span class="chip js-demo" data-u="code_monkey" data-p="123456">code_monkey（程序员）</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% include "partials/footer.html" %}

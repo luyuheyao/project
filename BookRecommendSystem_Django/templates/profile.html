@@ -1,0 +1,152 @@
+{% include "partials/header.html" %}
+<script id="profileData" type="application/json">{{ profile_json|safe }}</script>
+
+<div class="section" style="margin-top:24px">
+  <div class="card profile-head">
+    <span class="avatar" style="background:{{ user.avatar_color }}">{{ user.nickname|first }}</span>
+    <div style="flex:1">
+      <h2 style="margin-bottom:2px">{{ user.nickname }}</h2>
+      <div class="muted small">@{{ user.username }} · 已加入 {{ summary.join_days }} 天
+        {% if user.is_admin %}<span class="pill gold">管理员</span>{% endif %}</div>
+      {% if taste_tags %}
+      <div class="tag-row" style="margin:8px 0 0">
+        <span class="small muted">注册时选的口味：</span>
+        {% for t in taste_tags %}<span class="tag gray">{{ t }}</span>{% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    <div class="flex gap">
+      <a class="btn btn-ghost btn-sm" href="/settings">编辑资料</a>
+      <a class="btn btn-primary btn-sm" href="/recommend">看我的推荐</a>
+    </div>
+  </div>
+
+  <div class="stat-grid mt">
+    <div class="stat"><div class="n">{{ summary.rating_count }}</div><div class="l">已评分图书</div></div>
+    <div class="stat"><div class="n">{{ summary.avg_score }}</div><div class="l">我的平均打分（{{ summary.strictness }}）</div></div>
+    <div class="stat"><div class="n">{{ summary.category_count }}</div><div class="l">涉猎分类数</div></div>
+    <div class="stat"><div class="n">{{ summary.breadth }}</div><div class="l">阅读广度指数</div></div>
+    <div class="stat"><div class="n">{{ summary.active_30d }}</div><div class="l">近 30 天评分</div></div>
+    <div class="stat"><div class="n">{{ summary.shelf_want }}</div><div class="l">想读清单</div></div>
+  </div>
+
+  <div class="grid grid-2 mt">
+    <div>
+      <div class="card card-pad">
+        <div class="flex-between">
+          <b style="font-size:15px">🎯 口味雷达图</b>
+          <span class="small muted">按分类占比绘制</span>
+        </div>
+        <div class="center mt"><canvas id="radar" width="400" height="300"></canvas></div>
+        <div id="radarEmpty" class="empty hide" style="padding:24px 0">
+          <div class="ico">📈</div>评分数据还不够，先去打几个分吧
+        </div>
+      </div>
+
+      <div class="card card-pad mt">
+        <b style="font-size:15px">🏷 我的标签画像</b>
+        <div class="small muted" style="margin-bottom:12px">标签权重 = 你给带该标签的书打的分越高，权重越大</div>
+        {% if tag_cloud %}
+        <div class="tag-cloud">
+          {% for t in tag_cloud %}
+          <a class="t" href="/books?tag={{ t.tag }}"
+             style="font-size:{{ (12 + t.weight * 13)|round(1) }}px;opacity:{{ (0.55 + t.weight * 0.45)|round(2) }}">{{ t.tag }}</a>
+          {% endfor %}
+        </div>
+        {% else %}<div class="muted small">还没有标签数据</div>{% endif %}
+      </div>
+    </div>
+
+    <div>
+      <div class="card card-pad">
+        <b style="font-size:15px">📚 分类分布</b>
+        <div class="mt">
+          {% if categories %}
+            {% for c in categories %}
+            <div class="bar-row">
+              <span class="name">{{ c.name }}</span>
+              <span class="track"><i style="width:{{ c.pct }}%"></i></span>
+              <span class="val">{{ c.count }} 本</span>
+            </div>
+            {% endfor %}
+          {% else %}<div class="muted small">暂无数据</div>{% endif %}
+        </div>
+      </div>
+
+      <div class="card card-pad mt">
+        <b style="font-size:15px">⭐ 我的打分分布</b>
+        <div class="mt">
+          {% for star, cnt in score_dist.items() %}
+          <div class="dist-row">
+            <span style="width:34px">{{ star }} 星</span>
+            <span class="dist-bar"><i style="width:{{ cnt * 100 / (summary.rating_count if summary.rating_count else 1) }}%"></i></span>
+            <span class="muted" style="width:40px;text-align:right">{{ cnt }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      {% if top_authors %}
+      <div class="card card-pad mt">
+        <b style="font-size:15px">✍️ 读得最多的作者</b>
+        <div class="mt">
+          {% for a in top_authors %}
+          <div class="flex gap" style="padding:5px 0;border-bottom:1px dashed var(--line)">
+            <span style="flex:1">{{ a.name }}</span><span class="muted small">{{ a.count }} 本</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="grid grid-2 mt">
+    <div class="card card-pad">
+      <b style="font-size:15px">🕒 最近读过的书</b>
+      {% if recent %}
+      <div class="mt">
+        {% for r in recent %}
+        <div class="flex gap" style="padding:7px 0;border-bottom:1px dashed var(--line)">
+          <span class="stars">{{ r.score|stars }}</span>
+          <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ r.title }}</span>
+          <span class="small muted">{{ r.ago }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}<div class="empty" style="padding:26px 0"><div class="ico">📖</div>还没有阅读记录</div>{% endif %}
+    </div>
+
+    <div>
+      <div class="card card-pad">
+        <b style="font-size:15px">👯 口味最接近的读者</b>
+        <div class="small muted" style="margin-bottom:10px">基于共同评分图书的余弦相似度（UserCF 的中间结果）</div>
+        {% if similar_readers %}
+          {% for s in similar_readers %}
+          <div class="flex gap" style="padding:6px 0;border-bottom:1px dashed var(--line)">
+            <span style="flex:1">{{ s.nickname }}</span>
+            <span class="pill blue">相似度 {{ s.sim }}</span><span class="small muted">共同 {{ s.common }} 本</span>
+          </div>
+          {% endfor %}
+        {% else %}<div class="muted small">还没有找到口味相近的读者，多打几个分试试</div>{% endif %}
+      </div>
+
+      {% if rec_history %}
+      <div class="card card-pad mt">
+        <b style="font-size:15px">🧠 系统最近给我推了什么</b>
+        <div class="small muted" style="margin-bottom:10px">来自 rec_log 表的推荐日志</div>
+        {% for batch in rec_history %}
+        <div style="margin-bottom:10px">
+          <div class="small"><span class="pill gray">{{ batch.time }}</span> <span class="pill blue">{{ batch.algo }}</span></div>
+          {% for it in batch.books %}
+          <div class="small muted" style="padding:3px 0">· {{ it.title }} —— {{ it.reason }}</div>
+          {% endfor %}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% include "partials/footer.html" %}

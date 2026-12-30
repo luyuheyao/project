@@ -1,0 +1,180 @@
+{% include "partials/header.html" %}
+
+<div class="section" style="margin-top:24px">
+  <div class="section-head">
+    <div>
+      <div class="section-title"><span class="bar"></span>后台管理</div>
+      <div class="section-sub">数据统计 · 图书维护 · 用户管理 · 推荐算法离线评估</div>
+    </div>
+    <div class="flex gap">
+      <a class="btn btn-ghost btn-sm" href="/django-admin/" target="_blank">Django Admin</a>
+      <span class="pill green">管理员：{{ user.nickname }}</span>
+    </div>
+  </div>
+
+  <div class="tabs" id="adminTabs">
+    <button class="on" data-tab="overview">📊 运行概览</button>
+    <button data-tab="books">📚 图书管理</button>
+    <button data-tab="users">👥 用户管理</button>
+    <button data-tab="eval">🧪 算法评估</button>
+    <button data-tab="log">📜 推荐日志</button>
+  </div>
+
+  <!-- ============ 概览 ============ -->
+  <div class="tab-pane" id="tab-overview">
+    <div class="stat-grid">
+      <div class="stat"><div class="n">{{ runtime.books }}</div><div class="l">图书总数</div></div>
+      <div class="stat"><div class="n">{{ runtime.users }}</div><div class="l">注册用户</div></div>
+      <div class="stat"><div class="n">{{ runtime.ratings }}</div><div class="l">评分记录</div></div>
+      <div class="stat"><div class="n">{{ runtime.requests }}</div><div class="l">本次启动处理请求数</div></div>
+      <div class="stat"><div class="n">{{ runtime.uptime_seconds }}s</div><div class="l">运行时长</div></div>
+      <div class="stat"><div class="n">{{ runtime.sqlite }}</div><div class="l">SQLite / Python {{ runtime.python }}</div></div>
+    </div>
+
+    <div class="grid grid-2 mt">
+      <div class="card card-pad">
+        <b style="font-size:15px">分类分布</b>
+        <div class="mt" id="catBars">
+          {% set maxcnt = categories[0].cnt %}
+          {% for c in categories %}
+          <div class="bar-row">
+            <span class="name">{{ c.category }}</span>
+            <span class="track"><i style="width:{{ (c.cnt * 100 / maxcnt)|round(1) }}%"></i></span>
+            <span class="val">{{ c.cnt }} 本</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="card card-pad">
+        <b style="font-size:15px">全站评分分布</b>
+        <div class="mt" id="scoreDist"><div class="muted small">加载中…</div></div>
+        <div class="mt"><b style="font-size:15px">最近评分动态</b>
+          <div class="mt small" id="recentRatings"><span class="muted">加载中…</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-pad mt">
+      <div class="flex-between"><b style="font-size:15px">最新入库图书</b>
+        <button class="btn btn-sm btn-primary" id="showAddBook">+ 新增图书</button></div>
+      <div class="mt" id="addBookForm" style="display:none">
+        <div class="grid grid-3" style="gap:12px">
+          <div class="field"><label class="label">书名 *</label><input class="input" id="nb_title" style="width:100%"></div>
+          <div class="field"><label class="label">作者</label><input class="input" id="nb_author" style="width:100%"></div>
+          <div class="field"><label class="label">分类</label><input class="input" id="nb_category" style="width:100%" placeholder="如：科幻"></div>
+          <div class="field"><label class="label">标签（逗号分隔）</label><input class="input" id="nb_tags" style="width:100%" placeholder="硬科幻,人工智能"></div>
+          <div class="field"><label class="label">出版社</label><input class="input" id="nb_publisher" style="width:100%"></div>
+          <div class="field"><label class="label">出版年 / 页数</label>
+            <div class="flex gap"><input class="input" id="nb_year" placeholder="2024" style="width:50%">
+            <input class="input" id="nb_pages" placeholder="300" style="width:50%"></div></div>
+        </div>
+        <div class="field"><label class="label">简介（内容推荐的重要特征，建议 30 字以上）</label>
+          <textarea class="input" id="nb_summary" rows="3" style="width:100%"></textarea></div>
+        <button class="btn btn-primary btn-sm" id="doAddBook">保存</button>
+        <button class="btn btn-ghost btn-sm" id="cancelAddBook">取消</button>
+      </div>
+      <div class="mt">
+        <table class="table">
+          <thead><tr><th>ID</th><th>书名</th><th>作者</th><th>分类</th><th>标签</th><th>评分</th><th style="width:70px">操作</th></tr></thead>
+          <tbody>
+            {% for b in books %}
+            <tr data-id="{{ b.id }}">
+              <td class="muted">{{ b.id }}</td>
+              <td><a href="/book/{{ b.id }}">{{ b.title }}</a></td>
+              <td class="muted">{{ b.author }}</td>
+              <td><span class="pill blue">{{ b.category }}</span></td>
+              <td class="small muted" style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ b.tags }}</td>
+              <td><span class="score-num">{{ b.score|round(1) }}</span> <span class="muted small">({{ b.score_count }})</span></td>
+              <td><button class="btn btn-sm btn-danger js-del-book" data-id="{{ b.id }}">删除</button></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 图书管理 ============ -->
+  <div class="tab-pane hide" id="tab-books">
+    <div class="card card-pad">
+      <div class="filter-bar">
+        <input class="input" id="bkKw" placeholder="搜索书名 / 作者" style="flex:1;min-width:200px">
+        <button class="btn btn-primary btn-sm" id="bkSearch">搜索</button>
+        <span class="small muted">支持在线编辑：改完标题、标签、简介后，推荐模型会自动重建。</span>
+      </div>
+      <table class="table">
+        <thead><tr><th>ID</th><th style="width:22%">书名</th><th style="width:14%">作者</th><th style="width:12%">分类</th>
+          <th style="width:24%">标签</th><th>简介</th><th style="width:110px">操作</th></tr></thead>
+        <tbody id="bkBody"></tbody>
+      </table>
+      <div class="pager" id="bkPager"></div>
+    </div>
+  </div>
+
+  <!-- ============ 用户管理 ============ -->
+  <div class="tab-pane hide" id="tab-users">
+    <div class="card card-pad">
+      <table class="table">
+        <thead><tr><th>ID</th><th>用户名</th><th>昵称</th><th>角色</th><th>口味标签</th><th>评分数</th><th style="width:90px">操作</th></tr></thead>
+        <tbody>
+          {% for u in users %}
+          <tr>
+            <td class="muted">{{ u.id }}</td><td>{{ u.username }}</td><td>{{ u.nickname }}</td>
+            <td>{% if u.is_admin %}<span class="pill gold">管理员</span>{% else %}<span class="pill">普通用户</span>{% endif %}</td>
+            <td class="small muted">{{ u.taste_tags }}</td><td>{{ u.rc }}</td>
+            <td>{% if not u.is_admin %}<button class="btn btn-sm btn-danger js-del-user" data-id="{{ u.id }}">删除</button>{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ============ 算法评估 ============ -->
+  <div class="tab-pane hide" id="tab-eval">
+    <div class="card card-pad">
+      <div class="flex-between wrap gap">
+        <div>
+          <b style="font-size:15px">🧪 离线评估实验（Hold-Out 留出法）</b>
+          <div class="small muted">把每位用户 ≥4 星的评分随机留出 30% 当测试集，其余数据训练，
+            再比较五种策略 Top-N 的命中情况。</div>
+        </div>
+        <div class="flex gap">
+          <label class="small muted">N =</label>
+          <input class="input" id="evalN" value="10" style="width:70px">
+          <label class="small muted">随机种子</label>
+          <input class="input" id="evalSeed" value="42" style="width:80px">
+          <button class="btn btn-primary" id="runEval">运行实验</button>
+        </div>
+      </div>
+      <div id="evalResult" class="mt"><div class="muted small">还没运行。点右上角「运行实验」，几秒钟出结果。</div></div>
+    </div>
+
+    <div class="card card-pad mt">
+      <div class="flex-between wrap gap">
+        <div>
+          <b style="font-size:15px">⚖️ 混合权重网格搜索（超参数调优）</b>
+          <div class="small muted">在留出集上遍历 43 组 (w_content, w_itemcf, w_pop) 组合，
+            找出 F1 最高的权重，避免"权重靠拍脑袋"。搜到之后可以手动写回 config.py。</div>
+        </div>
+        <button class="btn btn-primary" id="runOptimize">开始搜索</button>
+      </div>
+      <div id="optResult" class="mt"><div class="muted small">当前 config.py 里的权重：
+        内容 60% / 协同过滤 20% / 热度 20%</div></div>
+    </div>
+  </div>
+
+  <!-- ============ 推荐日志 ============ -->
+  <div class="tab-pane hide" id="tab-log">
+    <div class="card card-pad">
+      <b style="font-size:15px">📜 最近的推荐记录</b>
+      <div class="small muted" style="margin-bottom:10px">来自 rec_log 表，每次生成推荐都会落库</div>
+      <table class="table">
+        <thead><tr><th>时间</th><th>用户</th><th>算法</th><th>推荐图书</th><th>得分</th><th style="width:36%">推荐理由</th></tr></thead>
+        <tbody id="logBody"><tr><td colspan="6" class="muted small">加载中…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+{% include "partials/footer.html" %}

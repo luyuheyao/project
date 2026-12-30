@@ -1,0 +1,137 @@
+{% include "partials/header.html" %}
+
+<section class="hero">
+  {% if user %}
+  <h1>你好，{{ user.nickname }} 👋</h1>
+  <p>系统已经根据你打过的分算出了一份专属书单。评分越多、推荐越准 —— 现在就去给读过的书打个星吧。</p>
+  <div class="hero-actions">
+    <a class="btn btn-solid" href="/recommend">查看我的个性化推荐</a>
+    <a class="btn" href="/profile">我的阅读画像</a>
+    <a class="btn" href="/books">逛逛书库</a>
+  </div>
+  {% else %}
+  <h1>BookMate · 让下一本好书主动找到你</h1>
+  <p>一个基于 Django 框架与 SQLite 的个性化图书推荐系统：基于内容的 TF-IDF 相似度、
+     基于物品的协同过滤，再加上热度加权融合，每条推荐都会告诉你「为什么推给你」。</p>
+  <div class="hero-actions">
+    <a class="btn btn-solid" href="/register">免费注册，生成我的书单</a>
+    <a class="btn" href="/login?next=/recommend">用演示账号体验（demo / 123456）</a>
+    <a class="btn" href="/about">了解推荐算法</a>
+  </div>
+  {% endif %}
+  <div class="hero-stats">
+    <div><span class="n">{{ site.books }}</span><span class="l">册图书</span></div>
+    <div><span class="n">{{ site.categories }}</span><span class="l">个分类</span></div>
+    <div><span class="n">{{ site.users }}</span><span class="l">位读者</span></div>
+    <div><span class="n">{{ site.ratings }}</span><span class="l">条评分</span></div>
+  </div>
+</section>
+
+{% if user %}
+{% if for_you %}
+<section class="section">
+  <div class="section-head">
+    <div>
+      <div class="section-title"><span class="bar"></span>为你推荐</div>
+      <div class="section-sub">混合推荐算法实时生成 · 点击卡片右上角可看推荐理由</div>
+    </div>
+    <a class="section-more" href="/recommend">查看全部推荐 →</a>
+  </div>
+  <div class="grid grid-books">
+    {% for b in for_you %}{% include "partials/book_card.html" %}{% endfor %}
+  </div>
+</section>
+{% endif %}
+{% if continue_reading %}
+<section class="section">
+  <div class="section-head">
+    <div class="section-title"><span class="bar"></span>继续在读</div>
+    <a class="section-more" href="/shelf?status=reading">我的书架 →</a>
+  </div>
+  <div class="grid grid-books">
+    {% for b in continue_reading %}{% include "partials/book_card.html" %}{% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endif %}
+
+<section class="section">
+  <div class="section-head">
+    <div class="section-title"><span class="bar"></span>按分类浏览</div>
+    <a class="section-more" href="/books">全部图书 →</a>
+  </div>
+  <div class="chips">
+    <a class="chip active" href="/books">全部<span class="cnt">{{ site.books }}</span></a>
+    {% for c in categories %}
+    <a class="chip" href="/books?cat={{ c.category }}">{{ c.category }}<span class="cnt">{{ c.cnt }}</span></a>
+    {% endfor %}
+  </div>
+</section>
+
+<div class="grid grid-2">
+  <section class="section" style="margin-top:0">
+    <div class="section-head">
+      <div class="section-title"><span class="bar"></span>热门榜</div>
+      <div class="section-sub">贝叶斯平均，人多的书才有话语权</div>
+    </div>
+    <div class="grid grid-books">
+      {% for b in hot %}{% include "partials/book_card.html" %}{% endfor %}
+    </div>
+  </section>
+  <section class="section" style="margin-top:0">
+    <div class="section-head">
+      <div class="section-title"><span class="bar"></span>高分好书</div>
+    </div>
+    <div class="card card-pad">
+      {% for b in top %}
+      <div class="flex gap" style="padding:9px 0;{% if not loop.last %}border-bottom:1px dashed var(--line){% endif %}">
+        <span class="muted" style="width:20px;font-weight:700">{{ loop.index }}</span>
+        <span class="mini-cover" style="--hue:{{ b.cover_hue }};width:26px;height:35px;flex:none"></span>
+        <span style="flex:1;min-width:0">
+          <a href="/book/{{ b.id }}" style="font-weight:550;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ b.title }}</a>
+          <span class="small muted">{{ b.author }} · {{ b.category }}</span>
+        </span>
+        <span class="score-num">{{ b.score|round(1) }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="section-head mt">
+      <div class="section-title" style="font-size:16px"><span class="bar"></span>标签云</div>
+    </div>
+    <div class="tag-cloud">
+      {% for t in tag_cloud %}
+      <a class="t" href="/books?tag={{ t.tag }}"
+         style="font-size:{{ 12 + t.cnt }}px;opacity:{{ (0.65 + t.cnt * 0.05)|round(2) }}">{{ t.tag }}</a>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+
+<section class="section">
+  <div class="section-head">
+    <div class="section-title"><span class="bar"></span>系统怎么工作的？</div>
+    <a class="section-more" href="/about">完整算法说明 →</a>
+  </div>
+  <div class="grid grid-3">
+    <div class="card card-pad">
+      <div style="font-size:26px">🧬</div>
+      <h3 style="font-size:15px">① 基于内容（TF-IDF）</h3>
+      <p class="muted small">把书名、作者、分类、标签、简介做成加权 TF-IDF 向量，
+      再用你的评分记录算出「口味向量」，取余弦相似度最高的书。新书一上架就能被推荐。</p>
+    </div>
+    <div class="card card-pad">
+      <div style="font-size:26px">👥</div>
+      <h3 style="font-size:15px">② 协同过滤（ItemCF）</h3>
+      <p class="muted small">「给这本书打高分的人，还给哪些书打了高分」。
+      完全不看内容，只靠评分矩阵，能找到你自己想不到的惊喜书目。</p>
+    </div>
+    <div class="card card-pad">
+      <div style="font-size:26px">⚖️</div>
+      <h3 style="font-size:15px">③ 混合 + 可解释</h3>
+      <p class="muted small">三路信号归一化后加权融合（权重由离线网格搜索调优得出），
+      并为每条推荐生成一句人话理由。新用户评分不足时自动切换到「口味标签 + 热门榜」冷启动策略。</p>
+    </div>
+  </div>
+</section>
+
+{% include "partials/footer.html" %}

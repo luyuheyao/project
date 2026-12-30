@@ -1,0 +1,55 @@
+{% include "partials/header.html" %}
+
+<div class="section" style="margin-top:24px">
+  <div class="section-head">
+    <div>
+      <div class="section-title"><span class="bar"></span>我的书架</div>
+      <div class="section-sub">共 {{ counts.total }} 本 · 想读 {{ counts.want }} · 在读 {{ counts.reading }} · 读过 {{ counts.done }}</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <a href="/shelf?status=all"><button class="{% if status == 'all' %}on{% endif %}">全部（{{ counts.total }}）</button></a>
+    <a href="/shelf?status=want"><button class="{% if status == 'want' %}on{% endif %}">想读（{{ counts.want }}）</button></a>
+    <a href="/shelf?status=reading"><button class="{% if status == 'reading' %}on{% endif %}">在读（{{ counts.reading }}）</button></a>
+    <a href="/shelf?status=done"><button class="{% if status == 'done' %}on{% endif %}">读过（{{ counts.done }}）</button></a>
+  </div>
+
+  {% if items %}
+  <div class="card">
+    <table class="table">
+      <thead><tr><th style="width:56px">封面</th><th>书名</th><th style="width:130px">作者</th>
+        <th style="width:96px">分类</th><th style="width:120px">状态</th><th style="width:80px">操作</th></tr></thead>
+      <tbody>
+        {% for it in items %}
+        <tr data-id="{{ it.id }}">
+          <td><span class="mini-cover" style="--hue:{{ it.cover_hue }};display:block;width:32px;height:43px;border-radius:4px"></span></td>
+          <td>
+            <a href="/book/{{ it.id }}" style="font-weight:600">{{ it.title }}</a>
+            <div class="small muted">评分 {{ it.score|round(1) }} · {{ it.score_count }} 人评价</div>
+          </td>
+          <td class="muted">{{ it.author }}</td>
+          <td><span class="pill blue">{{ it.category }}</span></td>
+          <td>
+            <select class="input js-shelf-select" data-id="{{ it.id }}" style="height:30px;font-size:12px;padding:0 8px">
+              {% for k, v in labels.items() %}
+              <option value="{{ k }}" {% if k == it.status %}selected{% endif %}>{{ v }}</option>
+              {% endfor %}
+            </select>
+          </td>
+          <td><button class="btn btn-sm btn-danger js-shelf-del" data-id="{{ it.id }}">移除</button></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty">
+    <div class="ico">📚</div>
+    <div>这个书架还是空的</div>
+    <div class="small mt-s"><a href="/recommend" style="color:var(--primary)">看看系统给你推荐了什么 →</a></div>
+  </div>
+  {% endif %}
+</div>
+
+{% include "partials/footer.html" %}

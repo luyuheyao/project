@@ -1,0 +1,1008 @@
+{
+  "dataset": {
+    "books": 152,
+    "categories": 12,
+    "users": 24,
+    "ratings": 533,
+    "shelf": 160
+  },
+  "content_stats": {
+    "books": 152,
+    "terms": 2596,
+    "avg_vector_size": 24,
+    "idf_top": [
+      [
+        "球文",
+        5.33729074083249
+      ],
+      [
+        "接触",
+        5.33729074083249
+      ],
+      [
+        "宙社",
+        5.33729074083249
+      ],
+      [
+        "体文",
+        5.33729074083249
+      ],
+      [
+        "冷酷",
+        5.33729074083249
+      ]
+    ]
+  },
+  "cf_stats": {
+    "users": 21,
+    "items": 147,
+    "ratings": 533,
+    "density": 0.1727,
+    "sim_pairs": 1469,
+    "coverage": 1.0
+  },
+  "eval": {
+    "ok": true,
+    "config": {
+      "top_n": 10,
+      "hold_ratio": 0.3,
+      "seed": 42,
+      "min_user_ratings": 6,
+      "like_threshold": 4,
+      "weights": {
+        "content": 0.6,
+        "itemcf": 0.2,
+        "pop": 0.2
+      }
+    },
+    "dataset": {
+      "users_evaluated": 21,
+      "train_ratings": 407,
+      "total_ratings": 533,
+      "test_items": 126
+    },
+    "metrics": {
+      "popularity": {
+        "label": "热门榜（基线）",
+        "precision": 0.0524,
+        "recall": 0.0832,
+        "f1": 0.0643,
+        "hit_rate": 0.2857,
+        "diversity": 0.4238,
+        "total_hits": 11
+      },
+      "content": {
+        "label": "基于内容 TF-IDF",
+        "precision": 0.3333,
+        "recall": 0.5654,
+        "f1": 0.4194,
+        "hit_rate": 1.0,
+        "diversity": 0.2667,
+        "total_hits": 70
+      },
+      "itemcf": {
+        "label": "基于物品协同过滤",
+        "precision": 0.1476,
+        "recall": 0.2471,
+        "f1": 0.1848,
+        "hit_rate": 0.7143,
+        "diversity": 0.4619,
+        "total_hits": 31
+      },
+      "usercf": {
+        "label": "基于用户协同过滤",
+        "precision": 0.0286,
+        "recall": 0.0509,
+        "f1": 0.0366,
+        "hit_rate": 0.2381,
+        "diversity": 0.3381,
+        "total_hits": 6
+      },
+      "hybrid": {
+        "label": "混合推荐（本系统）",
+        "precision": 0.3619,
+        "recall": 0.6044,
+        "f1": 0.4527,
+        "hit_rate": 0.9524,
+        "diversity": 0.2667,
+        "total_hits": 76
+      }
+    },
+    "best_algo": "hybrid",
+    "per_user": [
+      {
+        "user_id": 2,
+        "test_size": 3,
+        "algos": {
+          "popularity": {
+            "hits": 1,
+            "precision": 0.1,
+            "recall": 0.3333,
+            "f1": 0.1538
+          },
+          "content": {
+            "hits": 1,
+            "precision": 0.1,
+            "recall": 0.3333,
+            "f1": 0.1538
+          },
+          "itemcf": {
+            "hits": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "usercf": {
+            "hits": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "hybrid": {
+            "hits": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        }
+      },
+      {
+        "user_id": 3,
+        "test_size": 5,
+        "algos": {
+          "popularity": {
+            "hits": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "content": {
+            "hits": 5,
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6667
+          },
+          "itemcf": {
+            "hits": 1,
+            "precision": 0.1,
+            "recall": 0.2,
+            "f1": 0.1333
+          },
+          "usercf": {
+            "hits": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "hybrid": {
+            "hits": 5,
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6667
+          }
+        }
+      },
+      {
+        "user_id": 4,
+        "test_size": 8,
+        "algos": {
+          "popularity": {
+            "hits": 2,
+            "precision": 0.2,
+            "recall": 0.25,
+            "f1": 0.2222
+          },
+          "content": {
+            "hits": 5,
+            "precision": 0.5,
+            "recall": 0.625,
+            "f1": 0.5556
+          },
+          "itemcf": {
+            "hits": 3,
+            "precision": 0.3,
+            "recall": 0.375,
+            "f1": 0.3333
+          },
+          "usercf": {
+            "hits": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "hybrid": {
+            "hits": 4,
+            "precision": 0.4,
+            "recall": 0.5,
+            "f1": 0.4444
+          }
+        }
+      },
+      {
+        "user_id": 5,
+        "test_size": 8,
+        "algos": {
+          "popularity": {
+            "hits": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "content": {
+            "hits": 3,
+            "precision": 0.3,
+            "recall": 0.375,
+            "f1": 0.3333
+          },
+          "itemcf": {
+            "hits": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "usercf": {
+            "hits": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "hybrid": {
+            "hits": 3,
+            "precision": 0.3,
+            "recall": 0.375,
+            "f1": 0.3333
+          }
+        }
+      },
+      {
+        "user_id": 6,
+        "test_size": 4,
+        "algos": {
+          "popularity": {
+            "hits": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "content": {
+            "hits": 2,
+            "precision": 0.2,
+            "recall": 0.5,
+            "f1": 0.2857
+          },
+          "itemcf": {
+            "hits": 1,
+            "precision": 0.1,
+            "recall": 0.25,
+            "f1": 0.1429
+          },
+          "usercf": {
+            "hits": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "hybrid": {
+            "hits": 2,
+            "precision": 0.2,
+            "recall": 0.5,
+            "f1": 0.2857
+          }
+        }
+      },
+      {
+        "user_id": 7,
+        "test_size": 5,
+        "algos": {
+          "popularity": {
+            "hits": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "content": {
+            "hits": 5,
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6667
+          },
+          "itemcf": {
+            "hits": 4,
+            "precision": 0.4,
+            "recall": 0.8,
+            "f1": 0.5333
+          },
+          "usercf": {
+            "hits": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "hybrid": {
+            "hits": 5,
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6667
+          }
+        }
+      },
+      {
+        "user_id": 8,
+        "test_size": 6,
+        "algos": {
+          "popularity": {
+            "hits": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "content": {
+            "hits": 4,
+            "precision": 0.4,
+            "recall": 0.6667,
+            "f1": 0.5
+          },
+          "itemcf": {
+            "hits": 1,
+            "precision": 0.1,
+            "recall": 0.1667,
+            "f1": 0.125
+          },
+          "usercf": {
+            "hits": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "hybrid": {
+            "hits": 5,
+            "precision": 0.5,
+            "recall": 0.8333,
+            "f1": 0.625
+          }
+        }
+      },
+      {
+        "user_id": 9,
+        "test_size": 6,
+        "algos": {
+          "popularity": {
+            "hits": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "content": {
+            "hits": 5,
+            "precision": 0.5,
+            "recall": 0.8333,
+            "f1": 0.625
+          },
+          "itemcf": {
+            "hits": 3,
+            "precision": 0.3,
+            "recall": 0.5,
+            "f1": 0.375
+          },
+          "usercf": {
+            "hits": 1,
+            "precision": 0.1,
+            "recall": 0.1667,
+            "f1": 0.125
+          },
+          "hybrid": {
+            "hits": 5,
+            "precision": 0.5,
+            "recall": 0.8333,
+            "f1": 0.625
+          }
+        }
+      },
+      {
+        "user_id": 10,
+        "test_size": 6,
+        "algos": {
+          "popularity": {
+            "hits": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "content": {
+            "hits": 1,
+            "precision": 0.1,
+            "recall": 0.1667,
+            "f1": 0.125
+          },
+          "itemcf": {
+            "hits": 2,
+            "precision": 0.2,
+            "recall": 0.3333,
+            "f1": 0.25
+          },
+          "usercf": {
+            "hits": 1,
+            "precision": 0.1,
+            "recall": 0.1667,
+            "f1": 0.125
+          },
+          "hybrid": {
+            "hits": 2,
+            "precision": 0.2,
+            "recall": 0.3333,
+            "f1": 0.25
+          }
+        }
+      },
+      {
+        "user_id": 11,
+        "test_size": 5,
+        "algos": {
+          "popularity": {
+            "hits": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "content": {
+            "hits": 4,
+            "precision": 0.4,
+            "recall": 0.8,
+            "f1": 0.5333
+          },
+          "itemcf": {
+            "hits": 2,
+            "precision": 0.2,
+            "recall": 0.4,
+            "f1": 0.2667
+          },
+          "usercf": {
+            "hits": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "hybrid": {
+            "hits": 5,
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6667
+          }
+        }
+      },
+      {
+        "user_id": 12,
+        "test_size": 7,
+        "algos": {
+          "popularity": {
+            "hits": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "content": {
+            "hits": 5,
+            "precision": 0.5,
+            "recall": 0.7143,
+            "f1": 0.5882
+          },
+          "itemcf": {
+            "hits": 4,
+            "precision": 0.4,
+            "recall": 0.5714,
+            "f1": 0.4706
+          },
+          "usercf": {
+            "hits": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "hybrid": {
+            "hits": 6,
+            "precision": 0.6,
+            "recall": 0.8571,
+            "f1": 0.7059
+          }
+        }
+      },
+      {
+        "user_id": 13,
+        "test_size": 4,
+        "algos": {
+          "popularity": {
+            "hits": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "content": {
+            "hits": 3,
+            "precision": 0.3,
+            "recall": 0.75,
+            "f1": 0.4286
+          },
+          "itemcf": {
+            "hits": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "usercf": {
+            "hits": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "hybrid": {
+            "hits": 3,
+            "precision": 0.3,
+            "recall": 0.75,
+            "f1": 0.4286
+          }
+        }
+      },
+      {
+        "user_id": 14,
+        "test_size": 7,
+        "algos": {
+          "popularity": {
+            "hits": 2,
+            "precision": 0.2,
+            "recall": 0.2857,
+            "f1": 0.2353
+          },
+          "content": {
+            "hits": 6,
+            "precision": 0.6,
+            "recall": 0.8571,
+            "f1": 0.7059
+          },
+          "itemcf": {
+            "hits": 1,
+            "precision": 0.1,
+            "recall": 0.1429,
+            "f1": 0.1176
+          },
+          "usercf": {
+            "hits": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "hybrid": {
+            "hits": 7,
+            "precision": 0.7,
+            "recall": 1.0,
+            "f1": 0.8235
+          }
+        }
+      },
+      {
+        "user_id": 15,
+        "test_size": 8,
+        "algos": {
+          "popularity": {
+            "hits": 2,
+            "precision": 0.2,
+            "recall": 0.25,
+            "f1": 0.2222
+          },
+          "content": {
+            "hits": 5,
+            "precision": 0.5,
+            "recall": 0.625,
+            "f1": 0.5556
+          },
+          "itemcf": {
+            "hits": 4,
+            "precision": 0.4,
+            "recall": 0.5,
+            "f1": 0.4444
+          },
+          "usercf": {
+            "hits": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "hybrid": {
+            "hits": 6,
+            "precision": 0.6,
+            "recall": 0.75,
+            "f1": 0.6667
+          }
+        }
+      },
+      {
+        "user_id": 16,
+        "test_size": 9,
+        "algos": {
+          "popularity": {
+            "hits": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "content": {
+            "hits": 1,
+            "precision": 0.1,
+            "recall": 0.1111,
+            "f1": 0.1053
+          },
+          "itemcf": {
+            "hits": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "usercf": {
+            "hits": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "hybrid": {
+            "hits": 1,
+            "precision": 0.1,
+            "recall": 0.1111,
+            "f1": 0.1053
+          }
+        }
+      },
+      {
+        "user_id": 17,
+        "test_size": 7,
+        "algos": {
+          "popularity": {
+            "hits": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "content": {
+            "hits": 3,
+            "precision": 0.3,
+            "recall": 0.4286,
+            "f1": 0.3529
+          },
+          "itemcf": {
+            "hits": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "usercf": {
+            "hits": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "hybrid": {
+            "hits": 3,
+            "precision": 0.3,
+            "recall": 0.4286,
+            "f1": 0.3529
+          }
+        }
+      },
+      {
+        "user_id": 18,
+        "test_size": 6,
+        "algos": {
+          "popularity": {
+            "hits": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "content": {
+            "hits": 2,
+            "precision": 0.2,
+            "recall": 0.3333,
+            "f1": 0.25
+          },
+          "itemcf": {
+            "hits": 1,
+            "precision": 0.1,
+            "recall": 0.1667,
+            "f1": 0.125
+          },
+          "usercf": {
+            "hits": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "hybrid": {
+            "hits": 3,
+            "precision": 0.3,
+            "recall": 0.5,
+            "f1": 0.375
+          }
+        }
+      },
+      {
+        "user_id": 19,
+        "test_size": 5,
+        "algos": {
+          "popularity": {
+            "hits": 1,
+            "precision": 0.1,
+            "recall": 0.2,
+            "f1": 0.1333
+          },
+          "content": {
+            "hits": 3,
+            "precision": 0.3,
+            "recall": 0.6,
+            "f1": 0.4
+          },
+          "itemcf": {
+            "hits": 1,
+            "precision": 0.1,
+            "recall": 0.2,
+            "f1": 0.1333
+          },
+          "usercf": {
+            "hits": 1,
+            "precision": 0.1,
+            "recall": 0.2,
+            "f1": 0.1333
+          },
+          "hybrid": {
+            "hits": 3,
+            "precision": 0.3,
+            "recall": 0.6,
+            "f1": 0.4
+          }
+        }
+      },
+      {
+        "user_id": 20,
+        "test_size": 4,
+        "algos": {
+          "popularity": {
+            "hits": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "content": {
+            "hits": 1,
+            "precision": 0.1,
+            "recall": 0.25,
+            "f1": 0.1429
+          },
+          "itemcf": {
+            "hits": 1,
+            "precision": 0.1,
+            "recall": 0.25,
+            "f1": 0.1429
+          },
+          "usercf": {
+            "hits": 1,
+            "precision": 0.1,
+            "recall": 0.25,
+            "f1": 0.1429
+          },
+          "hybrid": {
+            "hits": 1,
+            "precision": 0.1,
+            "recall": 0.25,
+            "f1": 0.1429
+          }
+        }
+      },
+      {
+        "user_id": 21,
+        "test_size": 6,
+        "algos": {
+          "popularity": {
+            "hits": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "content": {
+            "hits": 2,
+            "precision": 0.2,
+            "recall": 0.3333,
+            "f1": 0.25
+          },
+          "itemcf": {
+            "hits": 2,
+            "precision": 0.2,
+            "recall": 0.3333,
+            "f1": 0.25
+          },
+          "usercf": {
+            "hits": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "hybrid": {
+            "hits": 3,
+            "precision": 0.3,
+            "recall": 0.5,
+            "f1": 0.375
+          }
+        }
+      }
+    ]
+  },
+  "optimize": {
+    "ok": true,
+    "grid_size": 43,
+    "best": {
+      "weights": {
+        "content": 0.8,
+        "itemcf": 0.2,
+        "pop": 0.0
+      },
+      "f1": 0.4558,
+      "precision": 0.3619,
+      "recall": 0.6155,
+      "hit_rate": 1.0,
+      "diversity": 0.2429
+    },
+    "top10": [
+      {
+        "weights": {
+          "content": 0.8,
+          "itemcf": 0.2,
+          "pop": 0.0
+        },
+        "f1": 0.4558,
+        "precision": 0.3619,
+        "recall": 0.6155,
+        "hit_rate": 1.0,
+        "diversity": 0.2429
+      },
+      {
+        "weights": {
+          "content": 0.6,
+          "itemcf": 0.4,
+          "pop": 0.0
+        },
+        "f1": 0.454,
+        "precision": 0.3619,
+        "recall": 0.6091,
+        "hit_rate": 0.9048,
+        "diversity": 0.2524
+      },
+      {
+        "weights": {
+          "content": 0.6,
+          "itemcf": 0.2,
+          "pop": 0.2
+        },
+        "f1": 0.4527,
+        "precision": 0.3619,
+        "recall": 0.6044,
+        "hit_rate": 0.9524,
+        "diversity": 0.2667
+      },
+      {
+        "weights": {
+          "content": 0.7,
+          "itemcf": 0.3,
+          "pop": 0.0
+        },
+        "f1": 0.4503,
+        "precision": 0.3571,
+        "recall": 0.6091,
+        "hit_rate": 0.9524,
+        "diversity": 0.2476
+      },
+      {
+        "weights": {
+          "content": 0.8,
+          "itemcf": 0.1,
+          "pop": 0.1
+        },
+        "f1": 0.4465,
+        "precision": 0.3571,
+        "recall": 0.5957,
+        "hit_rate": 0.9524,
+        "diversity": 0.2524
+      },
+      {
+        "weights": {
+          "content": 0.7,
+          "itemcf": 0.2,
+          "pop": 0.1
+        },
+        "f1": 0.4465,
+        "precision": 0.3571,
+        "recall": 0.5957,
+        "hit_rate": 0.9524,
+        "diversity": 0.2476
+      },
+      {
+        "weights": {
+          "content": 0.6,
+          "itemcf": 0.1,
+          "pop": 0.3
+        },
+        "f1": 0.4411,
+        "precision": 0.3524,
+        "recall": 0.5897,
+        "hit_rate": 0.9524,
+        "diversity": 0.2524
+      },
+      {
+        "weights": {
+          "content": 0.7,
+          "itemcf": 0.1,
+          "pop": 0.2
+        },
+        "f1": 0.4411,
+        "precision": 0.3524,
+        "recall": 0.5897,
+        "hit_rate": 0.9524,
+        "diversity": 0.2524
+      },
+      {
+        "weights": {
+          "content": 0.6,
+          "itemcf": 0.3,
+          "pop": 0.1
+        },
+        "f1": 0.441,
+        "precision": 0.3524,
+        "recall": 0.5892,
+        "hit_rate": 0.9048,
+        "diversity": 0.2619
+      },
+      {
+        "weights": {
+          "content": 0.9,
+          "itemcf": 0.1,
+          "pop": 0.0
+        },
+        "f1": 0.4377,
+        "precision": 0.3476,
+        "recall": 0.5908,
+        "hit_rate": 1.0,
+        "diversity": 0.2429
+      }
+    ],
+    "worst": {
+      "weights": {
+        "content": 0.2,
+        "itemcf": 0.1,
+        "pop": 0.7
+      },
+      "f1": 0.2152,
+      "precision": 0.1762,
+      "recall": 0.2762,
+      "hit_rate": 0.7143,
+      "diversity": 0.3714
+    },
+    "pure_content": {
+      "weights": {
+        "content": 1.0,
+        "itemcf": 0.0,
+        "pop": 0.0
+      },
+      "f1": 0.4194,
+      "precision": 0.3333,
+      "recall": 0.5654,
+      "hit_rate": 1.0,
+      "diversity": 0.2667
+    },
+    "dataset": {
+      "users_evaluated": 21,
+      "train_ratings": 407,
+      "total_ratings": 533,
+      "test_items": 126
+    },
+    "config": {
+      "top_n": 10,
+      "seed": 42,
+      "hold_ratio": 0.3
+    }
+  }
+}

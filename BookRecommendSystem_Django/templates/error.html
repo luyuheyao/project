@@ -1,0 +1,9 @@
+{% include "partials/header.html" %}
+<div class="err-wrap">
+  <div class="err-code">{{ status }}</div>
+  <div class="err-title">{{ title }}</div>
+  <div class="err-detail">{{ detail|safe }}</div>
+  <a class="btn btn-primary" href="/">回到首页</a>
+  <a class="btn btn-ghost" href="/books" style="margin-left:8px">去逛逛书库</a>
+</div>
+{% include "partials/footer.html" %}

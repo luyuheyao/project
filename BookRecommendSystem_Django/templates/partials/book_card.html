@@ -1,0 +1,23 @@
+<div class="book-card" data-id="{{ b.id }}">
+  <a href="/book/{{ b.id }}">
+    <div class="cover" style="--hue:{{ b.cover_hue }}">
+      <span class="cover-badge">{{ b.category }}</span>
+      <div class="cover-title">{{ b.title }}</div>
+      <div class="cover-author">{{ b.author }}</div>
+    </div>
+  </a>
+  <a class="book-title" href="/book/{{ b.id }}">{{ b.title }}</a>
+  <div class="book-author">{{ b.author }}</div>
+  <div class="book-meta">
+    {% if b.score_count > 0 %}
+      <span class="score-num">{{ b.score|round(1) }}</span>
+      <span class="stars">{{ b.score|stars }}</span>
+      <span class="muted">{{ b.score_count }}人评价</span>
+    {% else %}
+      <span class="muted">暂无评分</span>
+    {% endif %}
+  </div>
+  <div style="margin-top:8px">
+    <button class="btn btn-sm btn-ghost js-shelf" data-id="{{ b.id }}">+ 书架</button>
+  </div>
+</div>

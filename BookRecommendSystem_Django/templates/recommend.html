@@ -1,0 +1,132 @@
+{% include "partials/header.html" %}
+
+<div class="section" style="margin-top:24px">
+  <div class="section-head">
+    <div>
+      <div class="section-title"><span class="bar"></span>我的个性化推荐</div>
+      <div class="section-sub">
+        混合推荐 · 内容 {{ weights.w_content }} / 协同过滤 {{ weights.w_itemcf }} / 热度 {{ weights.w_pop }}
+        · 你已贡献 <b>{{ rating_count }}</b> 条评分
+      </div>
+    </div>
+    <div class="flex gap">
+      <button class="btn btn-ghost btn-sm" id="refreshRec">↻ 换一批</button>
+      <a class="btn btn-primary btn-sm" href="/books">继续找书打分</a>
+    </div>
+  </div>
+
+  {% if cold %}
+  <div class="card card-pad" style="border-color:#f6e3b4;background:#fffcf4;margin-bottom:18px">
+    <div class="flex gap" style="align-items:flex-start">
+      <span style="font-size:22px">🌱</span>
+      <div>
+        <b>你正处于「冷启动」阶段</b>
+        <div class="small muted">
+          目前只有 {{ rating_count }} 条评分（少于 3 条），系统暂时用你注册时勾选的口味标签 + 站内热门榜来推荐。
+          再去给几本读过的书打个分，协同过滤算法就能真正发挥作用了 ——
+          <a href="/books" style="color:var(--primary)">现在去打分 →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="card card-pad" style="margin-bottom:18px">
+    <div class="flex-between wrap gap">
+      <div class="small muted">
+        已过滤掉你评过分的 {{ rating_count }} 本书；每条推荐都标注了主要命中的算法与理由。
+        觉得不合适可以点「不感兴趣」，系统会把它从后续推荐里剔除。
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if items %}
+  <div class="rec-grid" id="recGrid">
+    {% for it in items %}
+    <div class="rec-card" data-id="{{ it.id }}">
+      <span class="algo-badge {{ it.algo }}">{{ it.algo }}</span>
+      <div class="rec-cover">
+        <a href="/book/{{ it.id }}">
+          <div class="cover" style="--hue:{{ it.cover_hue }}">
+            <span class="cover-badge">{{ it.category }}</span>
+            <div class="cover-title">{{ it.title }}</div>
+            <div class="cover-author">{{ it.author }}</div>
+          </div>
+        </a>
+      </div>
+      <div class="rec-body">
+        <a class="rec-title" href="/book/{{ it.id }}">{{ it.title }}</a>
+        <div class="book-author">{{ it.author }}{% if it.pub_year > 0 %} · {{ it.pub_year }}{% endif %}</div>
+        <div class="book-meta">
+          {% if it.score_count > 0 %}
+          <span class="score-num">{{ it.score|round(1) }}</span>
+          <span class="stars">{{ it.score|stars }}</span>
+          <span class="muted">{{ it.score_count }}人评</span>
+          {% else %}<span class="muted">暂无评分</span>{% endif %}
+          <span class="pill blue" style="margin-left:auto">匹配度 {{ it.match_score|round(2) }}</span>
+        </div>
+
+        <div class="rec-reason"><span class="i">💡</span><span>{{ it.reason }}</span></div>
+
+        {% if it.reason_tags %}
+        <div class="rec-tags">
+          {% for t in it.reason_tags %}<span class="tag gray">{{ t }}</span>{% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="signal"><span style="width:56px">内容</span><span class="track"><i style="width:{{ it.signals.content|w100 }}%"></i></span>
+          <span>{{ it.signals.content|default(0) }}</span></div>
+        <div class="signal cf"><span style="width:56px">协同</span><span class="track"><i style="width:{{ it.signals.itemcf|w100 }}%"></i></span>
+          <span>{{ it.signals.itemcf|default(0) }}</span></div>
+                <div class="signal pop"><span style="width:56px">热度</span><span class="track"><i style="width:{{ it.signals['pop']|w100 }}%"></i></span>
+                    <span>{{ it.signals['pop']|default(0) }}</span></div>
+
+        <div class="rec-actions">
+          <button class="btn btn-sm btn-primary js-quick-rate" data-id="{{ it.id }}">打分</button>
+          <button class="btn btn-sm btn-ghost js-shelf" data-id="{{ it.id }}">想读</button>
+          <button class="btn btn-sm btn-ghost js-skip" data-id="{{ it.id }}">不感兴趣</button>
+          <a class="btn btn-sm btn-ghost" href="/book/{{ it.id }}">详情</a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty">
+    <div class="ico">🤔</div>
+    <div>暂时没有可推荐的书</div>
+    <div class="small mt-s">可能是你已经把库里的书都读完了，或者去<a href="/books" style="color:var(--primary)">书库</a>多打几个分</div>
+  </div>
+  {% endif %}
+
+  <section class="section">
+    <div class="section-head">
+      <div>
+        <div class="section-title"><span class="bar"></span>四种算法各推什么？</div>
+        <div class="section-sub">同一份数据下，不同算法给出的 Top 5 对比（也是实验报告里的定性分析素材）</div>
+      </div>
+    </div>
+    <div class="grid grid-4">
+      {% for name, lst in breakdown.items() %}
+      {% if name != 'weights' %}
+      <div class="card card-pad">
+        <b style="font-size:14px">{{ name }}</b>
+        <div class="small muted" style="margin-bottom:9px">
+          {% if name == 'content' %}基于内容 TF-IDF{% elif name == 'itemcf' %}基于物品协同过滤{% elif name == 'usercf' %}基于用户协同过滤{% else %}热门榜基线{% endif %}
+        </div>
+        {% for it in lst %}
+        <div class="flex gap" style="padding:6px 0;border-bottom:1px dashed var(--line)">
+          <span class="muted small" style="width:16px">{{ loop.index }}</span>
+          <span class="mini-cover" style="--hue:{{ it.cover_hue }};width:20px;height:27px;flex:none"></span>
+          <a href="/book/{{ it.id }}" class="small" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ it.title }}</a>
+          <span class="small muted">{{ it.score }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% endfor %}
+    </div>
+  </section>
+</div>
+
+{% include "partials/footer.html" %}

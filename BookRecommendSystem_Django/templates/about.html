@@ -1,0 +1,144 @@
+{% include "partials/header.html" %}
+
+<div class="section" style="margin-top:24px">
+  <div class="section-head">
+    <div>
+      <div class="section-title"><span class="bar"></span>推荐算法说明</div>
+      <div class="section-sub">BookMate 用了哪些算法、怎么算的、代码在哪里</div>
+    </div>
+  </div>
+
+  <div class="card card-pad">
+    <h3>一、系统架构</h3>
+    <p class="muted">项目采用 Django 6.1 作为 Web 框架，使用 Django ORM、模型迁移、表单校验、视图函数、Jinja2 模板与 Django Admin 完成后台管理：</p>
+    <div class="code-block">
+BookRecommendSystem_Django/
+├── manage.py               <span class="c"># Django 管理入口：runserver / migrate / admin</span>
+├── bookmate_project/       <span class="c"># 工程配置：settings.py、urls.py、wsgi.py</span>
+├── bookmate/               <span class="c"># 核心应用</span>
+│   ├── models.py           <span class="c">#   User / Book / Rating / Shelf / RecLog 模型</span>
+│   ├── forms.py            <span class="c">#   登录、注册、资料、修改密码 Django 表单</span>
+│   ├── views.py  api.py    <span class="c">#   页面视图与 JSON API</span>
+│   ├── urls.py  admin.py   <span class="c">#   URL 配置与 Django Admin 注册</span>
+│   └── context.py  jinja2_env.py  middleware.py  runtime.py
+├── repo/                   <span class="c"># ORM/数据库访问层：db、user、book、interaction</span>
+├── services/               <span class="c"># 推荐业务层：tokenizer、rec_content、rec_cf、rec_hybrid、profile、evaluate</span>
+├── templates/  static/     <span class="c"># Jinja2 页面模板 + 原生 CSS/JS</span>
+├── data/db.sqlite3         <span class="c"># Django 迁移生成的 SQLite 数据库</span>
+└── legacy/library.db       <span class="c"># 原项目演示数据（import_legacy 命令导入）</span>
+    </div>
+    <p class="muted mt">一次请求的完整流程：</p>
+    <div class="code-block">
+浏览器 → Django 中间件（Security / WhiteNoise / Session / CSRF / Auth）
+       → URLconf 路由匹配 → 视图函数 views.py 或 api.py
+       → Django Form 校验 / ORM 模型 / repo / services 推荐算法
+       → 渲染 Jinja2 模板 或 返回 JsonResponse（code/message/data）
+    </div>
+  </div>
+
+  <div class="card card-pad mt">
+    <h3>二、算法一：基于内容的推荐（Content-Based）</h3>
+    <p class="muted">代码：<code>services/rec_content.py</code> + <code>services/tokenizer.py</code></p>
+    <p><b>1) 分词</b>：项目不能装 jieba，所以手写了一个够用的小分词器 —— 英文按单词切、
+       中文先按停用词断句再做<b>二元切分（bigram）</b>。例如「科幻小说」→ 科幻 / 幻小 / 小说。
+       「幻小」这类噪声词因为在很多书里都出现、IDF 很低，权重会被自动压下去。</p>
+    <p><b>2) 特征加权</b>：不同字段对「这本书是什么」的贡献不一样，所以给不同权重：</p>
+    <div class="code-block">
+FIELD_WEIGHTS = { <span class="s">"title"</span>: 3.0, <span class="s">"author"</span>: 2.0, <span class="s">"category"</span>: 2.5, <span class="s">"tags"</span>: 4.0, <span class="s">"summary"</span>: 1.0 }
+
+w(term, book) = Σ_field  WEIGHT[field] × TF(field) × IDF(term)
+IDF(term)     = ln( (N + 1) / (df(term) + 1) ) + 1        <span class="c"># N=图书总数, df=出现过该词的图书数</span>
+vec(book)     = L2_normalize( w(term, book) for term in book )
+    </div>
+    <p><b>3) 用户口味向量</b>：把用户评过的书的向量按「评分 − 该用户平均分」加权求和再归一化。
+       减平均分是<b>中心化</b>技巧：打 5 星的书把向量往自己方向拉，打 1 星的书往反方向推，
+       这样系统就不会把和差评书相似的内容再推给他。</p>
+    <div class="code-block">
+mean(u)   = Σ r(u,j) / |N(u)|
+profile(u) = L2_normalize( Σ_{j∈N(u)} ( r(u,j) − mean(u) ) × vec(j) )
+score(u,i) = cosine( profile(u), vec(i) )                <span class="c"># 已归一化，等于点积</span>
+    </div>
+    <p class="muted small">当前索引规模：{{ content_stats.books }} 本书 / {{ content_stats.terms }} 个特征词 /
+       平均每本书 {{ content_stats.avg_vector_size }} 维非零特征。</p>
+    <p><b>优点</b>：不需要别的用户数据，新上架的书立刻可被推荐，理由直观（标签/题材相似）。
+       <b>缺点</b>：容易陷入信息茧房。</p>
+  </div>
+
+  <div class="card card-pad mt">
+    <h3>三、算法二：协同过滤（ItemCF 为主，UserCF 作对照）</h3>
+    <p class="muted">代码：<code>services/rec_cf.py</code></p>
+    <p>完全不看内容，只用「谁给哪本书打了几分」这张评分矩阵。</p>
+    <p><b>物品相似度</b>（共现 + 余弦 + 显著性收缩）：</p>
+    <div class="code-block">
+sim(i, j) = |U(i) ∩ U(j)| / sqrt( |U(i)| × |U(j)| )  ×  n(i,j) / ( n(i,j) + 3 )
+                                                       <span class="c">└── 收缩因子：只有 1 个人共同评过
+                                                           时不让相似度虚高到 1.0 ──┘</span>
+    </div>
+    <p><b>给用户打分</b>（对用户评过的每本书 j，找它的近邻 i 加权累加）：</p>
+    <div class="code-block">
+score(u, i) = Σ_{j∈N(u)} sim(i,j) × ( r(u,j) − mean(u) )  /  Σ_{j∈N(u)} |sim(i,j)|
+    </div>
+    <p><b>UserCF</b> 则先算用户之间的相似度（在共同评过的书上做中心化余弦），
+       再把相似用户喜欢的书推给你。本项目把 UserCF 保留下来做<b>对比实验</b>，
+       在后台「算法评估」里可以看到两者的 Precision / Recall 差异。</p>
+                <p class="muted small">当前评分矩阵：{{ cf_stats.users }} 个用户 × {{ cf_stats['items'] }} 本书，
+       共 {{ cf_stats.ratings }} 条评分，密度 {{ cf_stats.density }}，
+       有效物品相似对 {{ cf_stats.sim_pairs }} 对，物品覆盖率 {{ cf_stats.coverage }}。</p>
+    <p><b>优点</b>：能发现你自己想不到的书（惊喜度/serendipity 高）。
+       <b>缺点</b>：数据稀疏时效果差，新物品冷启动无解 —— 所以要和内容推荐混合。</p>
+  </div>
+
+  <div class="card card-pad mt">
+    <h3>四、算法三：混合推荐 + 冷启动 + 可解释</h3>
+    <p class="muted">代码：<code>services/rec_hybrid.py</code></p>
+    <p>三路信号先各自做 min-max 归一化到 0~1，再加权求和（权重写在 <code>config.py</code> 里，可直接调）：</p>
+    <div class="code-block">
+final(u, i) = {{ weights.w_content }} × content(u,i) + {{ weights.w_itemcf }} × itemcf(u,i) + {{ weights.w_pop }} × popularity(i)
+
+<span class="c"># 热度用贝叶斯平均，避免"1 个人打 5 星"直接屠榜：</span>
+popularity(i) = ( n_i × avg_i + 7 × 6.8 ) / ( n_i + 7 )
+    </div>
+    <p><b>冷启动策略</b>：用户评分数少于 3 条时判定为新用户，
+       自动切换到「注册时勾选的口味标签匹配（0.6） + 热门榜（0.4）」；
+       连标签都没选就退化为纯热门榜。图书侧的冷启动由内容推荐天然解决。</p>
+    <p><b>负反馈</b>：推荐卡片上的「不感兴趣」会把该书写入 shelf 表的 <code>skip</code> 状态，
+       之后所有推荐都会把它排除。</p>
+    <p><b>可解释性</b>：每条推荐都返回 <code>reason</code>（一句人话）+ <code>reason_tags</code> +
+       <code>signals</code>（三路信号得分）。生成规则：协同过滤命中且相似度 &gt; 0.12 →
+       「读过《X》的人也常打高分」；标签与用户高分书重合 → 「和你喜欢的『科幻』同类」；
+       都不满足 → 用口碑数据兜底。详情页的「为什么推荐这本书」按钮会调
+       <code>/api/recommend/explain/&lt;id&gt;</code> 展示完整拆解。</p>
+  </div>
+
+  <div class="card card-pad mt">
+    <h3>五、数据库设计（SQLite）</h3>
+    <table class="table">
+      <thead><tr><th style="width:120px">表名</th><th>作用</th><th style="width:230px">关键字段 / 约束</th></tr></thead>
+      <tbody>
+        <tr><td><b>users</b></td><td>用户账号（Django AbstractUser）</td><td>password（Django PBKDF2 哈希）、nickname、taste_tags、is_admin、created_at</td></tr>
+        <tr><td><b>books</b></td><td>图书主表</td><td>tags（逗号分隔，推荐算法的主要特征）、score / score_count 冗余存平均分</td></tr>
+        <tr><td><b>ratings</b></td><td>评分与短评</td><td>UNIQUE(user_id, book_id)，保证一人一书一条评分</td></tr>
+        <tr><td><b>shelf</b></td><td>书架 + 负反馈</td><td>status ∈ want / reading / done / skip</td></tr>
+        <tr><td><b>django_session</b></td><td>Django 会话表</td><td>Cookie 只存随机 sessionid，服务端存会话数据</td></tr>
+        <tr><td><b>rec_log</b></td><td>推荐日志</td><td>记录每次推荐的算法、得分、理由，用于画像页回溯和效果分析</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card card-pad mt">
+    <h3>六、效果怎么评估？</h3>
+    <p class="muted">代码：<code>services/evaluate.py</code>，管理员登录后在
+       <a href="/admin" style="color:var(--primary)">后台管理 → 算法评估</a> 里可以一键运行。</p>
+    <p>采用<b>留出法（Hold-Out）</b>：把每个用户打高分（≥4 星）的记录按 30% 随机抽出来当测试集，
+       其余数据当训练集（训练时完全看不到测试集），然后看五种策略的 Top-10 里命中了多少本测试集的书。</p>
+    <div class="code-block">
+Precision@N = 命中数 / N          Recall@N = 命中数 / |测试集|
+F1 = 2PR / (P + R)                HitRate = 至少命中 1 本的用户占比
+Diversity = 推荐列表里不同分类数 / N
+    </div>
+    <p class="muted">对比的五个策略：热门榜基线、纯内容、纯 ItemCF、纯 UserCF、混合推荐（本系统）。
+       也可以直接命令行跑：<code>python -m services.evaluate</code>。</p>
+  </div>
+</div>
+
+{% include "partials/footer.html" %}

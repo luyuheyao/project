@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{% if page_title %}<title>{{ page_title }} · BookMate</title>
+{% else %}<title>BookMate · 个性化图书推荐系统</title>{% endif %}
+<link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<header class="nav">
+  <div class="container nav-inner">
+    <a class="logo" href="/" title="BookMate 首页">
+      <span class="logo-mark">B</span>
+      <span>BookMate<br><small>书 遇</small></span>
+    </a>
+    <nav class="nav-links">
+      <a href="/" class="{% if active == 'home' %}active{% endif %}">首页</a>
+      <a href="/books" class="{% if active == 'books' %}active{% endif %}">发现图书</a>
+      <a href="/recommend" class="{% if active == 'recommend' %}active{% endif %}">个性推荐</a>
+      <a href="/shelf" class="{% if active == 'shelf' %}active{% endif %}">我的书架</a>
+      <a href="/profile" class="{% if active == 'profile' %}active{% endif %}">阅读画像</a>
+      <a href="/about" class="{% if active == 'about' %}active{% endif %}">算法说明</a>
+      {% if user.is_admin %}<a href="/admin" class="{% if active == 'admin' %}active{% endif %}">后台</a>{% endif %}
+    </nav>
+
+    <form class="nav-search" id="searchForm" action="/books" method="get" autocomplete="off">
+      <span class="icon">🔍</span>
+      <input type="text" name="kw" id="searchInput" placeholder="搜书名 / 作者 / 标签"
+             value="{{ keyword }}">
+      <div class="suggest hide" id="suggestBox"></div>
+    </form>
+
+    <div class="nav-user">
+      {% if user %}
+      <div class="dropdown" id="userDropdown">
+        <div class="flex gap" style="cursor:pointer">
+          <span class="avatar" style="background:{{ user.avatar_color }}">{{ user.nickname|first }}</span>
+        </div>
+        <div class="dropdown-menu">
+          <div style="padding:8px 10px;border-bottom:1px solid #f0f1f7;margin-bottom:5px">
+            <div style="font-weight:600">{{ user.nickname }}</div>
+            <div class="small muted">@{{ user.username }}</div>
+          </div>
+          <a href="/profile">📊 阅读画像</a>
+          <a href="/shelf">📚 我的书架</a>
+          <a href="/recommend">✨ 个性推荐</a>
+          <a href="/settings">⚙️ 账号设置</a>
+          {% if user.is_admin %}<a href="/admin">🛠 后台管理</a>{% endif %}
+          <a href="/logout" style="color:var(--red)">↩ 退出登录</a>
+        </div>
+      </div>
+      {% else %}
+      <a class="btn btn-ghost btn-sm" href="/login">登录</a>
+      <a class="btn btn-primary btn-sm" href="/register">注册</a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+<main class="container">

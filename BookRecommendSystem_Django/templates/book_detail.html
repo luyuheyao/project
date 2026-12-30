@@ -1,0 +1,172 @@
+{% include "partials/header.html" %}
+
+<div class="section" style="margin-top:24px">
+  <div class="small muted" style="margin-bottom:14px">
+    <a href="/">首页</a> › <a href="/books">图书</a> › <a href="/books?cat={{ book.category }}">{{ book.category }}</a> › {{ book.title }}
+  </div>
+
+  <div class="card card-pad">
+    <div class="detail">
+      <div class="detail-cover">
+        <div class="cover" style="--hue:{{ book.cover_hue }}">
+          <span class="cover-badge">{{ book.category }}</span>
+          <div class="cover-title">{{ book.title }}</div>
+          <div class="cover-author">{{ book.author }}</div>
+        </div>
+        <div class="mt" id="shelfBox">
+          {% if user %}
+          <button class="btn btn-block btn-ghost js-shelf-lg" data-id="{{ book.id }}" data-cur="{{ my_shelf }}">📚 加入书架</button>
+          {% else %}
+          <a class="btn btn-block btn-ghost" href="/login?next=/book/{{ book.id }}">登录后加入书架</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div>
+        <h1 class="detail-title">{{ book.title }}</h1>
+        <div class="muted" style="margin-bottom:8px">{{ book.author }}
+          {% if book.pub_year > 0 %} · {{ book.pub_year }} 年{% elif book.pub_year < 0 %} · 公元前 {{ 0 - book.pub_year }} 年{% endif %}
+        </div>
+
+        <div class="tag-row">
+          {% for t in book.tag_list %}<a class="tag" href="/books?tag={{ t }}">{{ t }}</a>{% endfor %}
+        </div>
+
+        <div class="grid grid-2" style="gap:22px;align-items:start">
+          <div>
+            <table class="meta-table">
+              <tr><td>出版社</td><td>{{ book.publisher }}</td></tr>
+              <tr><td>出版年</td><td>{% if book.pub_year > 0 %}{{ book.pub_year }}{% elif book.pub_year < 0 %}公元前 {{ 0 - book.pub_year }}{% else %}—{% endif %}</td></tr>
+              <tr><td>页数</td><td>{{ book.pages }}</td></tr>
+              <tr><td>分类</td><td><a href="/books?cat={{ book.category }}">{{ book.category }}</a></td></tr>
+              <tr><td>站内编号</td><td>#{{ book.id }}</td></tr>
+            </table>
+            <h3 style="font-size:15px;margin-top:18px">内容简介</h3>
+            <div class="summary">{{ book.summary }}</div>
+          </div>
+
+          <div>
+            <div class="rate-panel">
+              <div class="flex-between" style="align-items:flex-start">
+                <div>
+                  <div class="score-big">
+                    <span class="n">{% if book.score_count > 0 %}{{ book.score|round(1) }}{% else %}—{% endif %}</span>
+                    <span class="stars" style="font-size:15px">{{ book.score|stars }}</span>
+                  </div>
+                  <div class="small muted mt-s">{{ book.score_count }} 人评价</div>
+                </div>
+              </div>
+
+              <div class="mt">
+                {% for star, item in dist.items() %}
+                <div class="dist-row">
+                  <span style="width:34px">{{ star }} 星</span>
+                  <span class="dist-bar"><i style="width:{{ item.pct }}%"></i></span>
+                  <span class="muted" style="width:56px;text-align:right">{{ item.count }} 人 {{ item.pct }}%</span>
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+
+            <div class="rate-panel mt" id="ratePanel">
+              {% if user %}
+              <div class="flex-between" style="margin-bottom:10px">
+                <b style="font-size:14px">我的评分</b>
+                <span class="small muted" id="myScoreLabel">
+                  {% if my_rating %}已打 {{ my_rating.score }} 星，点击可修改{% else %}还没打分{% endif %}
+                </span>
+              </div>
+              <div class="star-input" id="starInput" data-book="{{ book.id }}" data-cur="{% if my_rating %}{{ my_rating.score }}{% else %}0{% endif %}">
+                <span data-v="1">★</span><span data-v="2">★</span><span data-v="3">★</span><span data-v="4">★</span><span data-v="5">★</span>
+              </div>
+              <textarea class="input mt" id="commentInput" rows="3" style="width:100%"
+                        placeholder="写点短评吧（可选），会显示在这本书的评价区">{{ my_rating.comment }}</textarea>
+              <div class="flex gap mt-s">
+                <button class="btn btn-primary btn-sm" id="submitRate">提交评分</button>
+                {% if my_rating %}<button class="btn btn-ghost btn-sm" id="cancelRate">撤销我的评分</button>{% endif %}
+              </div>
+              {% else %}
+              <div class="center" style="padding:12px 0">
+                <div class="muted small" style="margin-bottom:10px">登录后就能给这本书打分，评分越多推荐越准</div>
+                <a class="btn btn-primary btn-sm" href="/login?next=/book/{{ book.id }}">登录 / 注册</a>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if similar %}
+  <section class="section">
+    <div class="section-head">
+      <div>
+        <div class="section-title"><span class="bar"></span>相似图书</div>
+        <div class="section-sub">内容相似度 60% + 协同过滤相似度 40% 融合排序</div>
+      </div>
+    </div>
+    <div class="grid grid-books">
+      {% for b in similar %}{% include "partials/book_card.html" %}{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <div class="grid grid-2">
+    <section class="section" style="margin-top:6px">
+      <div class="section-head">
+        <div class="section-title"><span class="bar"></span>读者短评</div>
+        <div class="section-sub">{{ len(comments) }} 条</div>
+      </div>
+      <div class="card card-pad">
+        {% if comments %}
+          {% for c in comments %}
+          <div class="comment">
+            <span class="avatar" style="background:{{ c.avatar_color }};width:34px;height:34px">{{ c.nickname|first }}</span>
+            <div class="comment-body">
+              <div class="comment-head">
+                <b style="font-size:13px">{{ c.nickname }}</b>
+                <span class="stars">{{ c.score|stars }}</span>
+                <span class="small muted">{{ c.score }} 星</span>
+              </div>
+              <div style="font-size:13.5px;color:var(--ink-2)">{{ c.comment }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="empty" style="padding:34px 0"><div class="ico">✍️</div>还没有短评，来当第一个吧</div>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="section" style="margin-top:6px">
+      <div class="section-head">
+        <div class="section-title"><span class="bar"></span>同分类好书</div>
+        <a class="section-more" href="/books?cat={{ book.category }}">更多 →</a>
+      </div>
+      <div class="card card-pad">
+        {% for b in same_cat %}
+        <div class="flex gap" style="padding:9px 0;{% if not loop.last %}border-bottom:1px dashed var(--line){% endif %}">
+          <span class="mini-cover" style="--hue:{{ b.cover_hue }};width:26px;height:35px;flex:none"></span>
+          <span style="flex:1;min-width:0">
+            <a href="/book/{{ b.id }}" style="font-weight:550;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ b.title }}</a>
+            <span class="small muted">{{ b.author }}</span>
+          </span>
+          <span class="score-num">{{ b.score|round(1) }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% if user %}
+      <div class="card card-pad mt" id="explainBox">
+        <div class="flex-between">
+          <b style="font-size:14px">🔍 为什么推荐这本书？</b>
+          <button class="btn btn-sm btn-ghost" id="explainBtn" data-id="{{ book.id }}">查看算法解释</button>
+        </div>
+        <div id="explainResult" class="small muted mt-s">点击按钮，查看内容相似度 / 协同过滤 / 热度三路信号的得分拆解。</div>
+      </div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+
+{% include "partials/footer.html" %}

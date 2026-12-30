@@ -1,0 +1,19 @@
+</main>
+<footer class="footer">
+  <div class="container footer-inner">
+    <div>
+      <div style="font-weight:650;color:var(--ink);margin-bottom:4px">BookMate · 书遇</div>
+      <div>高级框架应用技术 课程大作业 · 个性化图书推荐系统</div>
+      <div>技术栈：Django 6.1（ORM · 视图 · 表单 · 模板 · Admin）+ Jinja2 + SQLite + 原生 HTML/CSS/JS</div>
+    </div>
+    <div>
+      <div>站内共 <b>{{ site.books }}</b> 本图书 · <b>{{ site.categories }}</b> 个分类 · <b>{{ site.users }}</b> 位读者 · <b>{{ site.ratings }}</b> 条评分</div>
+      <div class="mt-s"><a href="/about">推荐算法说明</a> · <a href="/books">全部图书</a> · <a href="/recommend">个性化推荐</a></div>
+    </div>
+  </div>
+</footer>
+<div class="toast-host" id="toastHost"></div>
+<script src="/static/js/app.js"></script>
+{% if extra_js %}<script src="{{ extra_js }}"></script>{% endif %}
+</body>
+</html>
